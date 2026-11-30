@@ -1,32 +1,22 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Data Zonasi dan Rak Gudang</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f2f2f2; display: flex; flex-direction: column; align-items: center; }
-        h1 { color: rgb(90, 0, 0); text-align: center; }
-        table { border-collapse: collapse; background: white; width: 800px; margin-top: 20px; }
-        th, td { border: 1px solid black; padding: 8px; text-align: center; }
-        th { background-color: rgb(90, 0, 0); color: white; }
-        button { padding: 6px 12px; background-color: rgb(90, 0, 0); color: white; border: none; cursor: pointer; }
-        .btn-tambah { margin-bottom: 15px; padding: 10px 20px; background-color: rgb(90, 0, 0); color: white; text-decoration: none; display: inline-block; }
-        .alert { color: green; margin-bottom: 15px; font-weight: bold; }
-    </style>
-</head>
-<body>
+@extends('layouts.app')
 
-    <h1>Data Zonasi dan Rak Gudang</h1>
+@section('title', 'Zonasi & Rak - Sistem Informasi Inventaris')
 
-    @if(session('success'))
-        <div class="alert">{{ session('success') }}</div>
-    @endif
-
-    <div>
-        <a href="{{ route('raks.create') }}" class="btn-tambah">+ Tambah Rak</a>
+@section('content')
+<div class="content-card">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Zonasi & rak gudang</h1>
+            <p class="page-subtitle">Pengaturan lokasi penyimpanan, lorong, nomor rak, dan kapasitas beban.</p>
+        </div>
+        @if(auth()->user()->role === 'admin')
+            <a href="{{ route('raks.create') }}" class="btn-primary-blue">
+                Tambah rak
+            </a>
+        @endif
     </div>
 
-    <table>
+    <table class="table-clean">
         <thead>
             <tr>
                 <th>No</th>
@@ -34,36 +24,43 @@
                 <th>Nama Zona</th>
                 <th>Nomor Lorong</th>
                 <th>Nomor Rak</th>
-                <th>Kapasitas Rak (kg)</th>
-                <th>Aksi</th>
+                <th>Kapasitas Rak</th>
+                @if(auth()->user()->role === 'admin')
+                    <th>Aksi</th>
+                @endif
             </tr>
         </thead>
         <tbody>
             @forelse ($raks as $index => $rak)
             <tr>
                 <td>{{ $index + 1 }}</td>
-                <td>{{ $rak->namaGudang }}</td>
-                <td>{{ ucfirst($rak->namaZona) }}</td>
+                <td><strong>{{ $rak->namaGudang }}</strong></td>
+                <td><span class="pill-badge pill-blue">{{ ucfirst($rak->namaZona) }}</span></td>
                 <td>{{ $rak->nomorLorong }}</td>
                 <td>{{ $rak->nomorRak }}</td>
                 <td>{{ $rak->kapasitas }} kg</td>
+                @if(auth()->user()->role === 'admin')
                 <td>
-                    <a href="{{ route('raks.edit', $rak->id) }}"><button type="button">Edit</button></a>
-                    
-                    <form action="{{ route('raks.destroy', $rak->id) }}" method="POST" style="display:inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
-                    </form>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <a href="{{ route('raks.edit', $rak->id) }}" class="btn-outline">Edit</a>
+
+                        <form action="{{ route('raks.destroy', $rak->id) }}" method="POST" style="margin:0;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger-sm" onclick="return confirm('Yakin ingin menghapus rak ini?')">Hapus</button>
+                        </form>
+                    </div>
                 </td>
+                @endif
             </tr>
             @empty
             <tr>
-                <td colspan="7">Belum ada data rak gudang.</td>
+                <td colspan="{{ auth()->user()->role === 'admin' ? 7 : 6 }}" style="text-align:center; color:#9ca3af; padding:24px;">
+                    Belum ada data rak gudang.
+                </td>
             </tr>
             @endforelse
         </tbody>
     </table>
-
-</body>
-</html>
+</div>
+@endsection

@@ -1,65 +1,62 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Data Inventaris Barang</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f2f2f2; display: flex; flex-direction: column; align-items: center; }
-        h1 { color: rgb(90, 0, 0); text-align: center; }
-        table { border-collapse: collapse; background: white; width: 800px; margin-top: 20px; }
-        th, td { border: 1px solid black; padding: 8px; text-align: center; }
-        th { background-color: rgb(90, 0, 0); color: white; }
-        button { padding: 6px 12px; background-color: rgb(90, 0, 0); color: white; border: none; cursor: pointer; }
-        .btn-tambah { margin-bottom: 15px; padding: 10px 20px; background-color: rgb(90, 0, 0); color: white; text-decoration: none; display: inline-block; }
-        .alert { color: green; margin-bottom: 15px; font-weight: bold; }
-    </style>
-</head>
-<body>
+@extends('layouts.app')
 
-    <h1>Data Inventaris Barang</h1>
+@section('title', 'Daftar Barang - Sistem Informasi Inventaris')
 
-    @if(session('success'))
-        <div class="alert">{{ session('success') }}</div>
-    @endif
-
-    <div>
-        <a href="{{ route('barangs.create') }}" class="btn-tambah">+ Tambah Barang</a>
+@section('content')
+<div class="content-card">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Daftar barang</h1>
+            <p class="page-subtitle">Data stok dan harga barang yang tersedia di gudang.</p>
+        </div>
+        @if(auth()->user()->role === 'admin')
+            <a href="{{ route('barangs.create') }}" class="btn-primary-blue">
+                Tambah barang
+            </a>
+        @endif
     </div>
 
-    <table>
+    <table class="table-clean">
         <thead>
             <tr>
                 <th>No</th>
                 <th>Nama Barang</th>
                 <th>Stok</th>
                 <th>Harga</th>
-                <th>Aksi</th>
+                @if(auth()->user()->role === 'admin')
+                    <th>Aksi</th>
+                @endif
             </tr>
         </thead>
         <tbody>
             @forelse ($barangs as $index => $barang)
             <tr>
                 <td>{{ $index + 1 }}</td>
-                <td>{{ $barang->nama_barang }}</td>
-                <td>{{ $barang->stok }}</td>
+                <td><strong>{{ $barang->nama_barang }}</strong></td>
+                <td><span class="pill-badge">{{ $barang->stok }} unit</span></td>
                 <td>Rp {{ number_format($barang->harga, 0, ',', '.') }}</td>
+                @if(auth()->user()->role === 'admin')
                 <td>
-                    <a href="{{ route('barangs.edit', $barang->id) }}"><button type="button">Edit</button></a>
-                    
-                    <form action="{{ route('barangs.destroy', $barang->id) }}" method="POST" style="display:inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
-                    </form>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <a href="{{ route('barangs.edit', $barang->id) }}" class="btn-outline">Edit</a>
+
+                        <form action="{{ route('barangs.destroy', $barang->id) }}" method="POST" style="margin:0;">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-danger-sm" onclick="return confirm('Yakin ingin menghapus barang ini?')">Hapus</button>
+                        </form>
+                    </div>
                 </td>
+                @endif
             </tr>
             @empty
             <tr>
-                <td colspan="5">Belum ada data barang.</td>
+                <td colspan="{{ auth()->user()->role === 'admin' ? 5 : 4 }}" style="text-align:center; color:#9ca3af; padding:24px;">
+                    Belum ada data barang.
+                </td>
             </tr>
             @endforelse
         </tbody>
     </table>
-
-</body>
-</html>
+</div>
+@endsection
