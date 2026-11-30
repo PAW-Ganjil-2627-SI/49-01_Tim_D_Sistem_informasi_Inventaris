@@ -8,17 +8,19 @@ use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Console\Scheduling\CallbackEvent as CallbackTask;
 use Illuminate\Console\Scheduling\Event as ScheduledTask;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Contracts\Debug\ExceptionHandler as ExceptionHandlerContract;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Foundation\Bootstrap\HandleExceptions;
 use Illuminate\Foundation\Exceptions\Renderer\Mappers\BladeMapper;
+use Illuminate\Log\Context\Repository as ContextRepository;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Request;
 use Illuminate\View\ViewException;
 use Ramsey\Uuid\Uuid;
@@ -99,11 +101,6 @@ class ExceptionReporter
      * The currently executing job attempt ID.
      */
     protected ?string $currentlyProcessingJobAttemptId = null;
-
-    /**
-     * The identifier of the user that logged out during the current request.
-     */
-    protected ?string $loggedOutUserId = null;
 
     /**
      * The cached normalized queue names, keyed by "connection:queue".
@@ -259,7 +256,7 @@ class ExceptionReporter
     protected function exceptionContext(Throwable $e): ?object
     {
         try {
-            return (object) Arr::except(App::make(ExceptionHandlerContract::class)->contextForException($e), 'exception');
+            return (object) Arr::except(Exceptions::contextForException($e), 'exception');
         } catch (Throwable) {
             return null;
         }
@@ -270,7 +267,11 @@ class ExceptionReporter
      */
     protected function laravelContext(): ?object
     {
-        return null;
+        try {
+            return (object) Context::all();
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     /**
@@ -969,33 +970,6 @@ class ExceptionReporter
     }
 
     /**
-     * Retrieve the values to capture in the payload of a dispatched job.
-     *
-     * @return array<string, string>
-     */
-    public function jobPayload(): array
-    {
-        try {
-            return array_filter([
-                'laravel_cloud_trace_id' => $this->traceId(),
-                'laravel_cloud_user_id' => $this->userId(),
-            ], fn ($value) => $value !== null);
-        } catch (Throwable) {
-            return [];
-        }
-    }
-
-    /**
-     * Retrieve the trace identifier of the current execution.
-     */
-    protected function traceId(): ?string
-    {
-        return $this->traceIdFromContext() ?? (
-            App::runningInConsole() ? $this->consoleCommandTraceId() : Request::header('Cloud-Request-ID')
-        );
-    }
-
-    /**
      * Determine if a queue worker is running.
      */
     protected function isProcessingJob(): bool
@@ -1030,7 +1004,7 @@ class ExceptionReporter
     protected function traceIdFromContext(): ?string
     {
         try {
-            return $this->currentlyProcessingJob?->payload()['laravel_cloud_trace_id'] ?? null;
+            return Context::getHidden('laravel_cloud_trace_id');
         } catch (Throwable) {
             return null;
         }
@@ -1090,19 +1064,47 @@ class ExceptionReporter
      */
     public function rememberUser(Authenticatable $user): void
     {
+        // The context is scoped to the current request, so the user is not remembered in later requests...
         try {
-            $this->loggedOutUserId = $this->userIdentifier($user);
+            Context::addHidden('laravel_cloud_user_id', $this->userIdentifier($user));
         } catch (Throwable) {
             //
         }
     }
 
     /**
-     * Forget the user that logged out during the previous request.
+     * Handle context dehydrating.
      */
-    public function forgetUser(): void
+    public function handleContextDehydrating(ContextRepository $context): void
     {
-        $this->loggedOutUserId = null;
+        $this->rememberUserIdInContext($context);
+        $this->rememberTraceIdInContext($context);
+    }
+
+    /**
+     * Capture the authenticated user's identifier in the given context.
+     */
+    protected function rememberUserIdInContext(ContextRepository $context): void
+    {
+        try {
+            $context->addHidden('laravel_cloud_user_id', $this->userId());
+        } catch (Throwable) {
+            //
+        }
+    }
+
+    /**
+     * Capture the trace identifier of the current execution in the given context.
+     */
+    protected function rememberTraceIdInContext(ContextRepository $context): void
+    {
+        try {
+            $context->addHidden('laravel_cloud_trace_id', $this->traceIdFromContext() ?? (
+                App::runningInConsole() ? $this->consoleCommandTraceId() : Request::header('Cloud-Request-ID')
+            ));
+        } catch (Throwable) {
+            //
+        }
     }
 
     /**
@@ -1127,7 +1129,7 @@ class ExceptionReporter
     protected function userIdFromContext(): ?string
     {
         try {
-            return $this->loggedOutUserId ?? $this->currentlyProcessingJob?->payload()['laravel_cloud_user_id'] ?? null;
+            return Context::getHidden('laravel_cloud_user_id');
         } catch (Throwable) {
             return null;
         }

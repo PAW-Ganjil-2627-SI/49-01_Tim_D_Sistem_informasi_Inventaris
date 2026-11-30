@@ -7,17 +7,14 @@
 
 namespace Nette\Utils;
 
-use Nette;
 use function is_string;
 
 
 /**
- * DateTime.
+ * Extends PHP's DateTime with strict validation and additional factory methods.
  */
 class DateTime extends \DateTime implements \JsonSerializable
 {
-	use Nette\SmartObject;
-
 	/** minute in seconds */
 	public const MINUTE = 60;
 
@@ -61,7 +58,7 @@ class DateTime extends \DateTime implements \JsonSerializable
 
 	/**
 	 * Creates DateTime object.
-	 * @throws Nette\InvalidArgumentException if the date and time are not valid.
+	 * @throws \Exception if the date and time are not valid.
 	 */
 	public static function fromParts(
 		int $year,
@@ -72,17 +69,10 @@ class DateTime extends \DateTime implements \JsonSerializable
 		float $second = 0.0,
 	): static
 	{
-		$s = sprintf('%04d-%02d-%02d %02d:%02d:%02.5F', $year, $month, $day, $hour, $minute, $second);
-		if (
-			!checkdate($month, $day, $year)
-			|| $hour < 0 || $hour > 23
-			|| $minute < 0 || $minute > 59
-			|| $second < 0 || $second >= 60
-		) {
-			throw new Nette\InvalidArgumentException("Invalid date '$s'");
-		}
-
-		return new static($s);
+		$sec = (int) floor($second);
+		return (new static(''))
+			->setDate($year, $month, $day)
+			->setTime($hour, $minute, $sec, (int) round(($second - $sec) * 1e6));
 	}
 
 
@@ -106,7 +96,7 @@ class DateTime extends \DateTime implements \JsonSerializable
 
 	public function __construct(string $datetime = 'now', ?\DateTimeZone $timezone = null)
 	{
-		$this->apply($datetime, $timezone, true);
+		$this->apply($datetime, $timezone, ctr: true);
 	}
 
 
@@ -120,7 +110,7 @@ class DateTime extends \DateTime implements \JsonSerializable
 	public function setDate(int $year, int $month, int $day): static
 	{
 		if (!checkdate($month, $day, $year)) {
-			trigger_error(sprintf(self::class . ': The date %04d-%02d-%02d is not valid.', $year, $month, $day), E_USER_WARNING);
+			throw new \Exception(sprintf('The date %04d-%02d-%02d is not valid.', $year, $month, $day));
 		}
 		return parent::setDate($year, $month, $day);
 	}
@@ -134,10 +124,7 @@ class DateTime extends \DateTime implements \JsonSerializable
 			|| $second < 0 || $second >= 60
 			|| $microsecond < 0 || $microsecond >= 1_000_000
 		) {
-			trigger_error(
-				sprintf(self::class . ': The time %02d:%02d:%08.5F is not valid.', $hour, $minute, $second + $microsecond / 1_000_000),
-				E_USER_WARNING,
-			);
+			throw new \Exception(sprintf('The time %02d:%02d:%08.5F is not valid.', $hour, $minute, $second + $microsecond / 1_000_000));
 		}
 		return parent::setTime($hour, $minute, $second, $microsecond);
 	}
@@ -153,7 +140,7 @@ class DateTime extends \DateTime implements \JsonSerializable
 	}
 
 
-	private function apply(string $datetime, $timezone = null, bool $ctr = false): void
+	private function apply(string $datetime, ?\DateTimeZone $timezone = null, bool $ctr = false): void
 	{
 		$relPart = '';
 		$absPart = preg_replace_callback(
@@ -200,7 +187,7 @@ class DateTime extends \DateTime implements \JsonSerializable
 
 
 	/**
-	 * You'd better use: (clone $dt)->modify(...)
+	 * Returns a modified copy of the object. Use (clone $dt)->modify(...) for better type safety.
 	 */
 	public function modifyClone(string $modify = ''): static
 	{
@@ -212,9 +199,9 @@ class DateTime extends \DateTime implements \JsonSerializable
 	private function handleErrors(string $value): void
 	{
 		$errors = self::getLastErrors();
-		$errors = array_merge($errors['errors'] ?? [], $errors['warnings'] ?? []);
+		$errors = [...$errors['errors'] ?? [], ...$errors['warnings'] ?? []];
 		if ($errors) {
-			trigger_error(self::class . ': ' . implode(', ', $errors) . " '$value'", E_USER_WARNING);
+			throw new \Exception(implode(', ', $errors) . " '$value'");
 		}
 	}
 }

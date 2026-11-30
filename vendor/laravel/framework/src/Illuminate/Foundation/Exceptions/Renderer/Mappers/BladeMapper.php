@@ -60,13 +60,6 @@ class BladeMapper
     protected $bladeCompiler;
 
     /**
-     * The original view paths, keyed by their compiled paths.
-     *
-     * @var array<string, string>|null
-     */
-    protected $knownPaths;
-
-    /**
      * Create a new Blade mapper instance.
      *
      * @param  \Illuminate\Contracts\View\Factory  $factory
@@ -115,7 +108,7 @@ class BladeMapper
      */
     public function findCompiledView(string $compiledPath)
     {
-        return ($this->knownPaths ??= $this->getKnownPaths())[$compiledPath] ?? null;
+        return once(fn () => $this->getKnownPaths())[$compiledPath] ?? null;
     }
 
     /**
