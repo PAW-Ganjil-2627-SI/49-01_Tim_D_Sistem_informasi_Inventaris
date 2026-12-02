@@ -1,48 +1,62 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Tambah Rak Gudang</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f2f2f2; display: flex; flex-direction: column; align-items: center; }
-        h1 { color: rgb(90, 0, 0); }
-        form { background-color: white; padding: 20px; width: 400px; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); }
-        label { display: block; margin-top: 12px; font-weight: bold; }
-        input, select { width: 100%; padding: 10px; margin-top: 5px; box-sizing: border-box; }
-        button { margin-top: 20px; padding: 10px 20px; background-color: rgb(90, 0, 0); color: white; border: none; cursor: pointer; width: 100%; }
-        .back { display: block; text-align: center; margin-top: 10px; color: rgb(90, 0, 0); text-decoration: none; }
-    </style>
-</head>
-<body>
+@extends('layouts.app')
 
-    <h1>Tambah Rak Baru</h1>
+@section('title', 'Tambah Rak - Sistem Informasi Inventaris')
 
-    <form action="{{ route('raks.store') }}" method="post">
+@section('content')
+<div class="content-card" style="max-width: 640px; margin: 0 auto;">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Tambah rak baru</h1>
+            <p class="page-subtitle">Atur penempatan gudang, zona penyimpanan, dan kapasitas beban rak.</p>
+        </div>
+    </div>
+
+    @if ($errors->any())
+        <div class="alert-box alert-error">{{ $errors->first() }}</div>
+    @endif
+
+    <form action="{{ route('raks.store') }}" method="POST">
         @csrf
-        <label for="namaGudang">Nama Gudang</label>
-        <input type="text" id="namaGudang" name="namaGudang" required>
+        <div style="margin-bottom: 16px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151;">Nama Gudang</label>
+            <input type="text" name="namaGudang" value="{{ old('namaGudang') }}" placeholder="Contoh: Gudang Utama A" required
+                   style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
+        </div>
 
-        <label for="namaZona">Nama Zona</label>
-        <select id="namaZona" name="namaZona" required>
-            <option value="">Pilih Zona</option>
-            <option value="penerimaan">Zona Penerimaan</option>
-            <option value="penyimpanan">Zona Penyimpanan</option>
-            <option value="pengambilan">Zona Pengambilan</option>
-            <option value="pengiriman">Zona Pengiriman</option>
-        </select>
+        <div style="margin-bottom: 16px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151;">Nama Zona</label>
+            <select name="namaZona" required style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; background:#fff;">
+                <option value="">Pilih Zona</option>
+                <option value="elektronik" {{ old('namaZona') == 'elektronik' ? 'selected' : '' }}>Elektronik</option>
+                <option value="makanan" {{ old('namaZona') == 'makanan' ? 'selected' : '' }}>Makanan</option>
+                <option value="kimia" {{ old('namaZona') == 'kimia' ? 'selected' : '' }}>Kimia</option>
+                <option value="umum" {{ old('namaZona') == 'umum' ? 'selected' : '' }}>Umum</option>
+            </select>
+        </div>
 
-        <label for="nomorLorong">Nomor Lorong</label>
-        <input type="text" id="nomorLorong" name="nomorLorong" required>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-bottom: 16px;">
+            <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151;">Nomor Lorong</label>
+                <input type="text" name="nomorLorong" value="{{ old('nomorLorong') }}" placeholder="Contoh: L-01" required
+                       style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
+            </div>
+            <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151;">Nomor Rak</label>
+                <input type="text" name="nomorRak" value="{{ old('nomorRak') }}" placeholder="Contoh: R-05" required
+                       style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
+            </div>
+        </div>
 
-        <label for="nomorRak">Nomor Rak</label>
-        <input type="text" id="nomorRak" name="nomorRak" required>
+        <div style="margin-bottom: 24px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151;">Kapasitas Rak (kg)</label>
+            <input type="number" name="kapasitas" value="{{ old('kapasitas') }}" placeholder="Contoh: 500" min="1" required
+                   style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
+        </div>
 
-        <label for="kapasitas">Kapasitas Rak (kg)</label>
-        <input type="number" id="kapasitas" name="kapasitas" min="1" required>
-
-        <button type="submit">Simpan</button>
-        <a href="{{ route('raks.index') }}" class="back">Kembali</a>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <button type="submit" class="btn-primary-blue">Simpan rak</button>
+            <a href="{{ route('raks.index') }}" class="btn-outline" style="padding:10px 16px; font-size:14px;">Kembali</a>
+        </div>
     </form>
-
-</body>
-</html>
+</div>
+@endsection

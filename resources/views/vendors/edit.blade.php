@@ -1,53 +1,59 @@
 @extends('layouts.app')
 
-@section('content')
-<div class="kepala">
-    <div>
-        <h1>Edit vendor</h1>
-        <p class="sub">Ubah data supplier {{ $vendor->kode }}.</p>
-    </div>
-</div>
+@section('title', 'Edit Vendor - Sistem Informasi Inventaris')
 
-<div class="kartu">
-    <form class="kartu-isi form-vendor" action="{{ route('vendors.update', $vendor) }}" method="POST">
+@section('content')
+<div class="content-card" style="max-width: 640px; margin: 0 auto;">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Edit vendor</h1>
+            <p class="page-subtitle">Perbarui informasi supplier yang bekerja sama dengan perusahaan.</p>
+        </div>
+    </div>
+
+    @if ($errors->any())
+        <div class="alert-box alert-error">{{ $errors->first() }}</div>
+    @endif
+
+    <form action="{{ route('vendors.update', $vendor) }}" method="POST">
         @csrf
         @method('PUT')
-
-        <div class="field">
-            <label for="kode">Kode vendor</label>
-            <input type="text" id="kode" name="kode" maxlength="10" value="{{ old('kode', $vendor->kode) }}">
-            @error('kode') <p style="color:#B3261E; font-size:13px">{{ $message }}</p> @enderror
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; margin-bottom: 16px;">
+            <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151;">Kode Vendor</label>
+                <input type="text" name="kode" value="{{ old('kode', $vendor->kode) }}" required
+                       style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
+            </div>
+            <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151;">Status</label>
+                <select name="status" required style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px; background:#fff;">
+                    <option value="Aktif" {{ old('status', $vendor->status) == 'Aktif' ? 'selected' : '' }}>Aktif</option>
+                    <option value="Tidak Aktif" {{ old('status', $vendor->status) == 'Tidak Aktif' ? 'selected' : '' }}>Tidak Aktif</option>
+                </select>
+            </div>
         </div>
 
-        <div class="field">
-            <label for="status">Status</label>
-            <select id="status" name="status">
-                <option value="Aktif" {{ old('status', $vendor->status) == 'Aktif' ? 'selected' : '' }}>Aktif</option>
-                <option value="Tidak Aktif" {{ old('status', $vendor->status) == 'Tidak Aktif' ? 'selected' : '' }}>Tidak aktif</option>
-            </select>
+        <div style="margin-bottom: 16px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151;">Nama Vendor</label>
+            <input type="text" name="nama" value="{{ old('nama', $vendor->nama) }}" required
+                   style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
         </div>
 
-        <div class="field penuh">
-            <label for="nama">Nama vendor</label>
-            <input type="text" id="nama" name="nama" maxlength="100" value="{{ old('nama', $vendor->nama) }}">
-            @error('nama') <p style="color:#B3261E; font-size:13px">{{ $message }}</p> @enderror
+        <div style="margin-bottom: 16px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151;">Kota</label>
+            <input type="text" name="kota" value="{{ old('kota', $vendor->kota) }}" required
+                   style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
         </div>
 
-        <div class="field">
-            <label for="kota">Kota</label>
-            <input type="text" id="kota" name="kota" maxlength="50" value="{{ old('kota', $vendor->kota) }}">
-            @error('kota') <p style="color:#B3261E; font-size:13px">{{ $message }}</p> @enderror
+        <div style="margin-bottom: 24px;">
+            <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#374151;">Penanggung Jawab (PIC)</label>
+            <input type="text" name="pic" value="{{ old('pic', $vendor->pic) }}" required
+                   style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
         </div>
 
-        <div class="field">
-            <label for="pic">Penanggung jawab (PIC)</label>
-            <input type="text" id="pic" name="pic" maxlength="50" value="{{ old('pic', $vendor->pic) }}">
-            @error('pic') <p style="color:#B3261E; font-size:13px">{{ $message }}</p> @enderror
-        </div>
-
-        <div class="aksi-form">
-            <a href="{{ route('vendors.index') }}" class="btn btn-garis">Batal</a>
-            <button type="submit" class="btn">Update vendor</button>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <button type="submit" class="btn-primary-blue">Simpan perubahan</button>
+            <a href="{{ route('vendors.index') }}" class="btn-outline" style="padding:10px 16px; font-size:14px;">Batal</a>
         </div>
     </form>
 </div>
