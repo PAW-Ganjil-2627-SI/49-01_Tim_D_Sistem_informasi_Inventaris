@@ -7,10 +7,14 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'AllowDynamicProperties' => $vendorDir . '/symfony/polyfill-php82/Resources/stubs/AllowDynamicProperties.php',
+    'App\\Http\\Controllers\\ArmadaController' => $baseDir . '/app/Http/Controllers/ArmadaController.php',
+    'App\\Http\\Controllers\\AuthController' => $baseDir . '/app/Http/Controllers/AuthController.php',
     'App\\Http\\Controllers\\BarangController' => $baseDir . '/app/Http/Controllers/BarangController.php',
     'App\\Http\\Controllers\\Controller' => $baseDir . '/app/Http/Controllers/Controller.php',
     'App\\Http\\Controllers\\RakController' => $baseDir . '/app/Http/Controllers/RakController.php',
     'App\\Http\\Controllers\\VendorController' => $baseDir . '/app/Http/Controllers/VendorController.php',
+    'App\\Http\\Middleware\\RoleAdmin' => $baseDir . '/app/Http/Middleware/RoleAdmin.php',
+    'App\\Models\\Armada' => $baseDir . '/app/Models/Armada.php',
     'App\\Models\\Barang' => $baseDir . '/app/Models/Barang.php',
     'App\\Models\\Rak' => $baseDir . '/app/Models/Rak.php',
     'App\\Models\\User' => $baseDir . '/app/Models/User.php',
