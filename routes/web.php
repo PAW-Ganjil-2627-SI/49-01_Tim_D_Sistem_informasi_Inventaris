@@ -46,3 +46,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/vendors/{vendor}', [VendorController::class, 'show'])->name('vendors.show');
 });
 Route::get('/api/raks', function () { return \App\Models\Rak::all(); });
+
+// Public API Endpoint
+Route::get('/api/barangs', function () {
+    return \App\Models\Barang::all();
+});
