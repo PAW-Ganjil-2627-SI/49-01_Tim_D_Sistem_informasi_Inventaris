@@ -45,3 +45,8 @@ Route::middleware('auth')->group(function () {
     // Detail Vendor (bisa diakses admin maupun user)
     Route::get('/vendors/{vendor}', [VendorController::class, 'show'])->name('vendors.show');
 });
+
+// Public API Endpoint
+Route::get('/api/barangs', function () {
+    return \App\Models\Barang::all();
+});
