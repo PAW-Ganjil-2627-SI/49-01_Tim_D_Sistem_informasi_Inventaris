@@ -51,3 +51,8 @@ Route::get('/api/raks', function () { return \App\Models\Rak::all(); });
 Route::get('/api/barangs', function () {
     return \App\Models\Barang::all();
 });
+
+// API Endpoint Armada (Individu D)
+Route::get('/api/armada', function () {
+    return \App\Models\Armada::all();
+});
