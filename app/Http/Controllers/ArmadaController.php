@@ -7,7 +7,7 @@ use App\Models\Armada;
 
 class ArmadaController extends Controller
 {
-    // READ & SEARCH (Method index yang dicari Laravel)
+    // READ & SEARCH
     public function index(Request $request)
     {
         $search = $request->search;
@@ -15,7 +15,7 @@ class ArmadaController extends Controller
                          ->orWhere('merk', 'like', "%$search%")
                          ->get();
 
-        return view('armada.index', compact('armada', 'search'));
+        return view('armada.index', compact('armadas', 'search'));
     }
 
     // CREATE
@@ -23,6 +23,22 @@ class ArmadaController extends Controller
     {
         Armada::create($request->all());
         return redirect()->route('armada.index')->with('success', 'Data armada berhasil ditambah!');
+    }
+
+    // EDIT
+    public function edit($id)
+    {
+        $armada = Armada::where('nomor_seri', $id)->firstOrFail();
+        return view('armada.edit', compact('armada'));
+    }
+
+    // UPDATE
+    public function update(Request $request, $id)
+    {
+        $armada = Armada::where('nomor_seri', $id)->firstOrFail();
+        $armada->update($request->except(['_token', '_method']));
+
+        return redirect()->route('armada.index')->with('success', 'Data armada berhasil diperbarui!');
     }
 
     // DELETE
